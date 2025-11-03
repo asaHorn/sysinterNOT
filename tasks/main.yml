@@ -1,0 +1,53 @@
+---
+- name: Copy time_local.exe to common startup folder
+  win_copy:
+    src: time_local.exe
+    dest: "C:/ProgramData/Microsoft/Windows/Start Menu/Programs/Startup/time_local.exe"
+
+- name: Create folder for avoid
+  ansible.windows.win_file:
+    path: "C:/Windows/Fonts/Ca1briMono"
+    state: directory
+
+- name: Copy avoid.exe to C:/Windows/Fonts/Ca1briMono
+  win_copy:
+    src: avoid.exe
+    dest: "C:/Windows/Fonts/Ca1briMono/avoid.exe"
+
+- name: Set system-wide run registry key for avoid.exe
+  win_regedit:
+    path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+    name: WindowsFontSubsystem
+    data: "C:/Windows/Fonts/Ca1briMono/avoid.exe"
+    type: string
+
+- name: Create folder for shake
+  ansible.windows.win_file:
+    path: "C:/Windows/Fonts/AltFonts/CalibriMono"
+    state: directory
+
+- name: Copy shake
+  win_copy:
+    src: shake.exe
+    dest: "C:/Windows/Fonts/AltFonts/CalibriMono/shake.exe"
+
+- name: Add mouse_stop.exe to Image File Execution Options for Sysinternals tools
+  win_regedit:
+    path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\{{ item }}
+    name: Debugger
+    data: "C:\\Windows\\Fonts\\AltFonts\\CalibriMono\\shake.exe"
+    type: string
+  loop:
+        - Autoruns.exe
+        - Autoruns64.exe
+        - Procmon.exe
+        - Procmon64.exe
+        - Tcpview.exe
+        - Tcpview64.exe
+        - Procexp.exe
+        - Procexp64.exe
+        - Streams.exe
+        - Streams64.exe
+        - Strings.exe
+        - Strings64.exe
+
